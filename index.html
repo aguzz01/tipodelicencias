@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+<title>Old Heritage RP - Sistema de Licencias</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,800&display=swap" rel="stylesheet">
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    background: #020617;
+    color: #e2e8f0;
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Fondo con gradientes */
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 20% 20%, rgba(168,85,247,0.25), transparent 40%),
+                radial-gradient(circle at 80% 30%, rgba(168,85,247,0.2), transparent 40%),
+                radial-gradient(circle at 50% 80%, rgba(168,85,247,0.15), transparent 50%);
+    pointer-events: none;
+    z-index: -2;
+  }
+
+  .app-wrapper {
+    display: flex;
+    min-height: 100vh;
+    position: relative;
+  }
+
+  /* ========== SIDEBAR ========== */
+  .sidebar {
+    width: 280px;
+    flex-shrink: 0;
+    background: rgba(15, 23, 42, 0.8);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 24px 16px;
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    height: 100vh;
+    overflow-y: auto;
+    transition: all 0.2s ease;
+    z-index: 10;
+    scrollbar-width: thin;
+  }
+
+  .sidebar::-webkit-scrollbar {
+    width: 5px;
+  }
+  .sidebar::-webkit-scrollbar-track {
+    background: rgba(255,255,255,0.05);
+    border-radius: 10px;
+  }
+  .sidebar::-webkit-scrollbar-thumb {
+    background: #a855f7;
+    border-radius: 10px;
+  }
+
+  .logo-container {
+    text-align: center;
+    margin-bottom: 32px;
+    pointer-events: none;
+  }
+  .logo-img {
+    width: 180px;
+    max-width: 100%;
+    filter: drop-shadow(0 0 12px #a855f7);
+    transition: filter 0.2s;
+    border-radius: 16px;
+  }
+
+  .nav a {
+    display: block;
+    padding: 12px 16px;
+    border-radius: 12px;
+    color: #cbd5e1;
+    text-decoration: none;
+    margin-bottom: 8px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    background: transparent;
+    font-size: 1rem;
+    border-left: 2px solid transparent;
+  }
+  .nav a:hover {
+    background: rgba(168, 85, 247, 0.15);
+    color: #c084fc;
+    transform: translateX(4px);
+  }
+  .nav a.active {
+    background: rgba(168, 85, 247, 0.2);
+    color: #a855f7;
+    box-shadow: 0 0 6px rgba(168, 85, 247, 0.4);
+    font-weight: 600;
+    border-left: 3px solid #a855f7;
+  }
+
+  .main {
+    flex: 1;
+    padding: 32px 28px;
+    max-width: calc(100% - 280px);
+    overflow-x: hidden;
+  }
+
+  .section {
+    margin-bottom: 32px;
+    padding: 28px 30px;
+    border-radius: 24px;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  @media (hover: hover) {
+    .section:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 20px 30px -15px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(168, 85, 247, 0.2);
+    }
+  }
+
+  h1 {
+    font-size: clamp(28px, 7vw, 44px);
+    font-weight: 800;
+    background: linear-gradient(135deg, #ffffff, #c084fc);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 28px;
+    letter-spacing: -0.3px;
+    border-left: 4px solid #a855f7;
+    padding-left: 20px;
+  }
+
+  h2 {
+    color: #a855f7;
+    font-size: clamp(22px, 5vw, 28px);
+    font-weight: 700;
+    margin-bottom: 16px;
+    display: inline-block;
+    border-bottom: 2px solid rgba(168,85,247,0.5);
+    padding-bottom: 6px;
+  }
+
+  .license-card {
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 20px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    border-left: 4px solid #a855f7;
+    transition: all 0.2s;
+  }
+  .license-card:hover {
+    background: rgba(168,85,247,0.08);
+    transform: translateX(4px);
+  }
+  .license-title {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #f1f5f9;
+    margin-bottom: 12px;
+    letter-spacing: -0.3px;
+  }
+  .license-title span {
+    color: #a855f7;
+    font-weight: 800;
+  }
+  .license-desc {
+    color: #94a3b8;
+    margin-bottom: 16px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .requirements {
+    margin-top: 12px;
+  }
+  .requirement-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 12px;
+    font-size: 0.95rem;
+    color: #cbd5e6;
+    line-height: 1.45;
+  }
+  .requirement-bullet {
+    width: 6px;
+    height: 6px;
+    background: #a855f7;
+    border-radius: 50%;
+    margin-top: 8px;
+    flex-shrink: 0;
+  }
+  .requirement-bullet-filled {
+    width: 8px;
+    height: 8px;
+    background: #facc15;
+    border-radius: 50%;
+    margin-top: 7px;
+    flex-shrink: 0;
+    box-shadow: 0 0 4px #facc15;
+  }
+  .badge-note {
+    background: rgba(168,85,247,0.2);
+    border-radius: 12px;
+    padding: 10px 16px;
+    margin-top: 14px;
+    font-size: 0.85rem;
+    color: #c084fc;
+    border-left: 2px solid #a855f7;
+  }
+  .restricted-note {
+    background: rgba(245, 158, 11, 0.15);
+    border-left: 3px solid #f59e0b;
+    margin-top: 16px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    color: #fcd34d;
+  }
+
+  .fade-in {
+    animation: fadeInUp 0.45s cubic-bezier(0.2, 0.9, 0.4, 1.1) forwards;
+    opacity: 0;
+  }
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Responsive */
+  @media (max-width: 820px) {
+    .app-wrapper {
+      flex-direction: column;
+    }
+    .sidebar {
+      width: 100%;
+      position: relative;
+      top: 0;
+      height: auto;
+      padding: 16px 20px;
+      backdrop-filter: blur(24px);
+      border-right: none;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      overflow-y: visible;
+    }
+    .main {
+      max-width: 100%;
+      padding: 24px 20px;
+    }
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 12px;
+    }
+    .nav a {
+      display: inline-block;
+      padding: 8px 16px;
+      font-size: 0.85rem;
+      margin-bottom: 0;
+      border-radius: 40px;
+      background: rgba(30, 41, 59, 0.6);
+      text-align: center;
+      border-left: none;
+    }
+    .nav a:hover {
+      transform: none;
+    }
+    .nav a.active {
+      border-left: none;
+      background: rgba(168, 85, 247, 0.4);
+      box-shadow: 0 0 8px rgba(168,85,247,0.5);
+    }
+    .logo-container {
+      margin-bottom: 12px;
+    }
+    .logo-img {
+      width: 140px;
+    }
+    .section {
+      padding: 20px 18px;
+    }
+    .license-title {
+      font-size: 1.3rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .main {
+      padding: 18px 14px;
+    }
+    h1 {
+      padding-left: 12px;
+      margin-bottom: 20px;
+    }
+    .section {
+      padding: 16px 14px;
+    }
+    .license-card {
+      padding: 16px 18px;
+    }
+    .license-title {
+      font-size: 1.2rem;
+    }
+  }
+
+  .sidebar, .main {
+    will-change: transform;
+  }
+  .sidebar {
+    scrollbar-width: thin;
+  }
+  .section-highlight {
+    transition: box-shadow 0.2s;
+    box-shadow: 0 0 0 2px #a855f7, 0 8px 20px rgba(0,0,0,0.3);
+  }
+</style>
+</head>
+<body>
+<div class="app-wrapper">
+  <aside class="sidebar">
+    <div class="logo-container">
+      <img src="icono.png" alt="Old Heritage RP" class="logo-img" onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 200 80\'%3E%3Crect width=\'200\' height=\'80\' fill=\'%231e1b2e\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' dominant-baseline=\'middle\' text-anchor=\'middle\' fill=\'%23a855f7\' font-size=\'20\' font-family=\'Inter\'%3EOld Heritage%3C/text%3E%3C/svg%3E';">
+    </div>
+    <div class="nav" id="navMenu">
+      <a href="#a1" class="nav-link active">Licencia A1</a>
+      <a href="#a2" class="nav-link">Licencia A2</a>
+      <a href="#a3" class="nav-link">Licencia A3</a>
+      <a href="#a4" class="nav-link">Licencia A4</a>
+      <a href="#a5" class="nav-link">Licencia A5</a>
+      <a href="#pab" class="nav-link">Permiso PAB</a>
+    </div>
+  </aside>
+
+  <main class="main" id="mainContent">
+    <h1 class="fade-in">Sistema de Licencias de Conducción</h1>
+
+    <!-- Licencia A1 -->
+    <div id="a1" class="section fade-in">
+      <div class="license-card">
+        <div class="license-title"><span>A1</span> - Autos Comunes</div>
+        <div class="license-desc">Esta licencia se otorga a conductores de vehículos particulares para uso general. Los requisitos son simples y accesibles.</div>
+        <div class="requirements">
+          <div class="requirement-item">
+            <div class="requirement-bullet-filled"></div>
+            <div><strong>Examen de Conducción General:</strong> Aprobar un examen de conducción básico.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Licencia A2 -->
+    <div id="a2" class="section fade-in">
+      <div class="license-card">
+        <div class="license-title"><span>A2</span> - Transporte Público y Transportista de empresas</div>
+        <div class="license-desc">Destinada a conductores de taxis y autobuses que prestan servicios de transporte público.</div>
+        <div class="requirements">
+          <div class="requirement-item">
+            <div class="requirement-bullet-filled"></div>
+            <div><strong>Examen de Conducción Específico:</strong> Aprobar un examen diseñado para evaluar habilidades en el transporte de pasajeros.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Licencia A3 -->
+    <div id="a3" class="section fade-in">
+      <div class="license-card">
+        <div class="license-title"><span>A3</span> - Servicios de Emergencia y Policía</div>
+        <div class="license-desc">Esta licencia está destinada a conductores de vehículos de emergencia, como ambulancias y vehículos de bomberos, así como a agentes de policía que requieren habilidades especiales de conducción.</div>
+        <div class="requirements">
+          <div class="requirement-item">
+            <div class="requirement-bullet-filled"></div>
+            <div><strong>Entrenamiento Especializado:</strong> Completar un programa de entrenamiento específico para conductores de servicios de emergencia y policías.</div>
+          </div>
+          <div class="requirement-item">
+            <div class="requirement-bullet-filled"></div>
+            <div><strong>Certificación Médica de Emergencia:</strong> Asegurar la aptitud médica para situaciones críticas.</div>
+          </div>
+          <div class="requirement-item">
+            <div class="requirement-bullet-filled"></div>
+            <div><strong>Curso Adicional para Policías:</strong> Para los agentes de policía, completar un curso que aborde tácticas de conducción y protocolos de seguridad específicos para la policía.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Licencia A4 -->
+    <div id="a4" class="section fade-in">
+      <div class="license-card">
+        <div class="license-title"><span>A4</span> - Autos de Alto Rendimiento</div>
+        <div class="license-desc">Dirigida a conductores de vehículos de alto rendimiento.</div>
+        <div class="requirements">
+          <div class="requirement-item">
+            <div class="requirement-bullet-filled"></div>
+            <div><strong>Examen Teórico Específico:</strong> Aprobar un examen que evalúe conocimientos sobre el manejo de vehículos de alto cilindraje.</div>
+          </div>
+          <div class="requirement-item">
+            <div class="requirement-bullet-filled"></div>
+            <div><strong>Requisito previo:</strong> Necesita tener la licencia A1 aprobada y haber adquirido el rol de licencia A4 en la tienda del bot Unbelivaboat en el server.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Licencia A5 -->
+    <div id="a5" class="section fade-in">
+      <div class="license-card">
+        <div class="license-title"><span>A5</span> - Boosters</div>
+        <div class="license-desc">Licencia avanzada para conductores con habilidades superiores.</div>
+        <div class="requirements">
+          <div class="requirement-item">
+            <div class="requirement-bullet-filled"></div>
+            <div><strong>Curso de Conducción Avanzada:</strong> Completar un curso avanzado de manejo.</div>
+          </div>
+          <div class="requirement-item">
+            <div class="requirement-bullet-filled"></div>
+            <div><strong>Examen Práctico Adicional:</strong> Aprobar un examen riguroso que evalúe habilidades avanzadas.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Permiso PAB -->
+    <div id="pab" class="section fade-in">
+      <div class="license-card">
+        <div class="license-title"><span>PAB</span> - Permiso Amplio de Conducción</div>
+        <div class="license-desc">Esta licencia otorga a los conductores un permiso amplio para utilizar cualquier vehículo, excepto aquellos designados para servicios de emergencia (como ambulancias y vehículos de bomberos).</div>
+        <div class="requirements">
+          <div class="requirement-item">
+            <div class="requirement-bullet-filled"></div>
+            <div><strong>Examen de Conducción Amplio:</strong> Aprobar un examen que evalúe habilidades de conducción en una variedad de vehículos.</div>
+          </div>
+          <div class="requirement-item">
+            <div class="requirement-bullet-filled"></div>
+            <div><strong>Exclusión de Vehículos de Emergencia:</strong> Compromiso de no utilizar vehículos designados para servicios de emergencia.</div>
+          </div>
+        </div>
+        <div class="restricted-note">
+          <strong>Nota importante:</strong> No todos podrán tener acceso a esta licencia. Su obtención está restringida y evaluada por la administración.
+        </div>
+      </div>
+    </div>
+
+    <!-- Nota informativa adicional -->
+    <div class="section fade-in">
+      <div class="badge-note" style="margin-top: 0; background: rgba(168,85,247,0.15);">
+        <strong>Información general:</strong> Para cualquier consulta sobre el proceso de obtención de licencias, requisitos adicionales o fechas de exámenes, por favor abre un ticket en nuestro Discord oficial. La seguridad vial es responsabilidad de todos.
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  (function() {
+    const navLinks = document.querySelectorAll('.nav-link');
+    const sectionsIds = ['a1', 'a2', 'a3', 'a4', 'a5', 'pab'];
+    const sections = sectionsIds.map(id => document.getElementById(id)).filter(Boolean);
+    
+    function setActiveLinkFromScroll() {
+      let currentSectionId = 'a1';
+      const scrollPosition = window.scrollY + 100;
+      for (let i = 0; i < sections.length; i++) {
+        const section = sections[i];
+        if (section) {
+          const offsetTop = section.offsetTop;
+          const offsetBottom = offsetTop + section.offsetHeight;
+          if (scrollPosition >= offsetTop && scrollPosition < offsetBottom) {
+            currentSectionId = section.getAttribute('id');
+            break;
+          }
+        }
+      }
+      navLinks.forEach(link => {
+        const href = link.getAttribute('href');
+        if (href === `#${currentSectionId}`) {
+          link.classList.add('active');
+        } else {
+          link.classList.remove('active');
+        }
+      });
+    }
+    
+    navLinks.forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const targetId = link.getAttribute('href').substring(1);
+        const targetElement = document.getElementById(targetId);
+        if (targetElement) {
+          const offset = 20;
+          const elementPosition = targetElement.getBoundingClientRect().top + window.pageYOffset;
+          const offsetPosition = elementPosition - offset;
+          window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
+          navLinks.forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+          history.pushState(null, null, `#${targetId}`);
+          targetElement.classList.add('section-highlight');
+          setTimeout(() => targetElement.classList.remove('section-highlight'), 800);
+        }
+      });
+    });
+    
+    let ticking = false;
+    function scrollHandler() {
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          setActiveLinkFromScroll();
+          ticking = false;
+        });
+        ticking = true;
+      }
+    }
+    window.addEventListener('scroll', scrollHandler, { passive: true });
+    window.addEventListener('resize', () => setActiveLinkFromScroll());
+    
+    if (window.location.hash) {
+      const hash = window.location.hash.substring(1);
+      const targetSection = document.getElementById(hash);
+      if (targetSection) {
+        setTimeout(() => {
+          const yOffset = -20;
+          const y = targetSection.getBoundingClientRect().top + window.pageYOffset + yOffset;
+          window.scrollTo({ top: y, behavior: 'smooth' });
+          navLinks.forEach(link => {
+            if (link.getAttribute('href') === `#${hash}`) link.classList.add('active');
+            else link.classList.remove('active');
+          });
+        }, 100);
+      } else setActiveLinkFromScroll();
+    } else {
+      setActiveLinkFromScroll();
+    }
+    
+    window.addEventListener('load', () => {
+      setActiveLinkFromScroll();
+      if (window.innerWidth > 820) {
+        const sidebar = document.querySelector('.sidebar');
+        if (sidebar) sidebar.style.position = 'sticky';
+      }
+    });
+  })();
+</script>
+</body>
+</html>
